@@ -65,19 +65,17 @@ const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0000_0400;
 /// the same reparse-point attribute, and `std::fs::FileType::is_symlink` only
 /// reports true symlinks there, so the attribute is the honest check.
 pub fn is_reparse_point(metadata: &std::fs::Metadata) -> bool {
-    if metadata.file_type().is_symlink() {
-        return true;
-    }
+    let is_symlink = metadata.file_type().is_symlink();
 
     #[cfg(windows)]
     {
         use std::os::windows::fs::MetadataExt;
-        metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+        is_symlink || metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
     }
 
     #[cfg(not(windows))]
     {
-        false
+        is_symlink
     }
 }
 
